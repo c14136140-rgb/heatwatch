@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>智慧防中暑守護手環・模擬器</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0EA;--panel:#FFFFFF;--ink:#1D2A2C;--mute:#5E6E70;--line:#D3DAD2;
+  --ok:#2F7F79;--warn:#E3A21A;--bad:#D6452F;--water:#3B82C4;--bezel:#14201F;--face:#0B1413;--faceink:#F2F6F3;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1716;--panel:#18231F;--ink:#E6EEEA;--mute:#93A59F;--line:#2A3A35;--bezel:#05090A;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0F1716;--panel:#18231F;--ink:#E6EEEA;--mute:#93A59F;--line:#2A3A35;--bezel:#05090A;color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:minmax(320px,1fr) 1fr;align-items:start;padding-top:32px}}
+h1{font-size:1.25rem;margin:0 0 2px;font-weight:900}
+.sub{color:var(--mute);font-size:.9rem;margin:0}
+header{grid-column:1/-1}
+/* watch */
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.band{width:120px;height:56px;background:var(--bezel);opacity:.9;border-radius:14px 14px 0 0;margin-bottom:-14px}
+.band.b{border-radius:0 0 14px 14px;margin:-14px 0 0}
+.watch{width:min(84vw,340px);aspect-ratio:1;border-radius:50%;background:var(--bezel);padding:14px;position:relative;box-shadow:0 0 0 3px var(--line)}
+.face{width:100%;height:100%;border-radius:50%;background:var(--face);color:var(--faceink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18% 12%;gap:6px;
+  box-shadow:inset 0 0 0 4px var(--glow,#26352f);transition:box-shadow .4s}
+.watch.lit .face{box-shadow:inset 0 0 0 6px var(--glow),inset 0 0 60px color-mix(in srgb,var(--glow) 45%,transparent)}
+.watch.buzz{animation:buzz .5s 2}
+@keyframes buzz{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.watch.buzz{animation:none}}
+.time{font-size:clamp(2.4rem,11vw,3.4rem);font-weight:900;letter-spacing:.02em;line-height:1}
+.env{font-size:1.05rem;opacity:.9}
+.pill{display:inline-block;padding:2px 14px;border-radius:99px;font-weight:700;font-size:.95rem;background:var(--glow);color:#0B1413}
+.big{font-size:1.5rem;font-weight:900;line-height:1.25}
+.msg{font-size:1rem;opacity:.92;line-height:1.4}
+.ico{font-size:2rem;line-height:1}
+.wbtns{display:flex;gap:10px;margin-top:4px}
+.wbtn{font:inherit;font-weight:700;font-size:1rem;border:0;border-radius:99px;padding:9px 20px;min-height:44px;cursor:pointer;background:var(--faceink);color:#0B1413}
+.wbtn.alt{background:transparent;color:var(--faceink);box-shadow:inset 0 0 0 2px var(--faceink)}
+.wbtn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.caption{font-size:.85rem;color:var(--mute);text-align:center;min-height:1.4em;margin:0}
+/* controls */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px}
+.panel h2{font-size:1rem;margin:0}
+.row{display:grid;gap:6px}
+.row label{font-weight:500;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row input[type=number]{width:84px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.row input[type=range]{width:100%;accent-color:var(--ok);min-height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button.chip{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;border-radius:99px;min-height:40px;cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{font:inherit;font-weight:700;border:0;background:var(--ok);color:#fff;padding:10px 14px;border-radius:10px;min-height:44px;cursor:pointer}
+.readout{display:flex;gap:10px;flex-wrap:wrap;font-size:.95rem}
+.readout span{background:var(--bg);border-radius:8px;padding:4px 10px}
+ol.log{margin:0;padding:0;list-style:none;max-height:190px;overflow:auto;font-size:.88rem;display:grid;gap:4px}
+ol.log li{display:grid;grid-template-columns:48px 1fr;gap:8px;color:var(--mute)}
+ol.log li b{color:var(--ink);font-weight:500}
+.row select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:60%}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.remote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.remote .rs{font-weight:900;font-size:1.3rem;min-width:64px;text-align:center}
+button.chip[id^="r-"]{min-width:44px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>智慧防中暑守護手環・模擬器</h1>
+  <p class="sub">輸入室內溫濕度與體溫，觀察手環怎麼反應。這是教學模擬，數值都是手動輸入。</p>
+</header>
+
+<section class="stage" aria-label="手環畫面">
+  <div class="band"></div>
+  <div class="watch" id="watch"><div class="face" id="face" aria-live="polite"></div></div>
+  <div class="band b"></div>
+  <p class="caption" id="caption"></p>
+</section>
+
+<section class="panel" aria-label="模擬控制台">
+  <h2>模擬控制台</h2>
+  <div class="row">
+    <label for="t">室內溫度（°C）<input type="number" id="tn" min="20" max="42" step="0.5" value="26"></label>
+    <input type="range" id="t" min="20" max="42" step="0.5" value="26">
+  </div>
+  <div class="row">
+    <label for="h">相對濕度（%）<input type="number" id="hn" min="30" max="95" step="1" value="55"></label>
+    <input type="range" id="h" min="30" max="95" step="1" value="55">
+  </div>
+  <div class="row">
+    <label for="b">體溫偵測（°C）<input type="number" id="bn" min="35" max="40" step="0.1" value="36.5"></label>
+    <input type="range" id="b" min="35" max="40" step="0.1" value="36.5">
+  </div>
+  <div class="chips" role="group" aria-label="快速情境">
+    <button class="chip" data-t="26" data-h="55" data-b="36.5">舒適</button>
+    <button class="chip" data-t="30" data-h="60" data-b="36.9">悶熱 30°C / 60%</button>
+    <button class="chip" data-t="34" data-h="75" data-b="37.8">劇情 34°C / 75%</button>
+    <button class="chip" data-t="26" data-h="55" data-b="38.6">體溫過高 38.6°C</button>
+  </div>
+  <div class="readout" aria-live="polite">
+    <span id="ro-hi">體感 --</span><span id="ro-b">體溫 --</span><span id="ro-lv">狀態 --</span><span id="ro-ac">冷氣 關</span>
+  </div>
+  <hr>
+  <div class="row">
+    <label>手環模式</label>
+    <div class="chips" role="group" aria-label="手環模式">
+      <button class="chip" id="m-auto" aria-pressed="true">自動開冷氣</button>
+      <button class="chip" id="m-remind" aria-pressed="false">提醒＋確認（自己開）</button>
+    </div>
+  </div>
+  <div class="row" id="acs-row">
+    <label for="acs">冷氣連線狀態
+      <select id="acs"><option value="ok">連線正常</option><option value="offline">離線（Wi‑Fi 斷線）</option><option value="unplugged">插頭被拔掉</option><option value="broken">冷氣故障</option></select></label>
+  </div>
+  <div class="row">
+    <label>冷氣遙控器</label>
+    <div class="remote">
+      <button class="chip" id="r-pwr" aria-pressed="false">電源：關</button>
+      <button class="chip" id="r-dn" aria-label="調低冷氣溫度">−</button>
+      <span class="rs" id="r-sp">26°C</span>
+      <button class="chip" id="r-up" aria-label="調高冷氣溫度">＋</button>
+    </div>
+    <p class="sub">手環上也能調整設定溫度。冷氣運轉時，室溫、濕度與體溫會自動慢慢下降（時間加速）。</p>
+  </div>
+  <div class="chips">
+    <button class="go" id="skip">模擬過 10 分鐘</button>
+    <button class="chip" id="reset">重設</button>
+  </div>
+  <hr>
+  <h2>事件紀錄</h2>
+  <ol class="log" id="log"></ol>
+</section>
+</main>
+
+<script>
+(function(){
+  var S={mode:'auto',ac:'off',by:'auto',phase:'idle',asks:0,sp:26,bodyShown:0,bw:0,pre:'cooling'};
+  var $=function(i){return document.getElementById(i)};
+  var face=$('face'),watch=$('watch'),timer=null,deb=null,last='';
+  var COL=['var(--ok)','var(--warn)','var(--bad)'],LV=['舒適','悶熱','危險'];
+  var FAIL={offline:'冷氣沒有連上網路',unplugged:'冷氣插頭被拔掉了',broken:'冷氣無法運轉'};
+
+  function hi(c,rh){
+    var T=c*9/5+32,h=0.5*(T+61+(T-68)*1.2+rh*0.094);
+    if((h+T)/2>=80){
+      h=-42.379+2.04901523*T+10.14333127*rh-.22475541*T*rh-.00683783*T*T-.05481717*rh*rh+.00122874*T*T*rh+.00085282*T*rh*rh-.00000199*T*T*rh*rh;
+      if(rh>85&&T>=80&&T<=87)h+=((rh-85)/10)*((87-T)/5);
+    }
+    return (h-32)*5/9;
+  }
+  function calc(){
+    var t=parseFloat($('tn').value)||26,h=parseFloat($('hn').value)||55,b=parseFloat($('bn').value)||36.5,x=hi(t,h);
+    var el=x<32?0:(x<41?1:2),bl=b<37.5?0:(b<38.5?1:2);
+    return {t:t,h:h,b:b,hi:x,el:el,bl:bl,lv:Math.max(el,bl)};
+  }
+  function why(c){return '體感 '+Math.round(c.hi)+'°C ・ 體溫 '+c.b.toFixed(1)+'°C'}
+  function title(c){return c.bl>0&&c.el===0?'體溫偏高':'室內太悶熱'}
+  function now(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  function log(m){var li=document.createElement('li');li.innerHTML='<span>'+now()+'</span><b>'+m+'</b>';$('log').prepend(li)}
+  function setPhase(p,note){S.phase=p;clearTimeout(timer);if(note)log(note);draw(true)}
+
+  function draw(alert){
+    var c=calc(),p=S.phase,lit=p!=='idle',blue=(p==='water'||p==='waiting');
+    var g=lit?(blue?'var(--water)':COL[Math.max(c.lv,1)]):COL[c.lv];
+    watch.style.setProperty('--glow',g);face.style.setProperty('--glow',g);
+    watch.classList.toggle('lit',lit);
+    var html='';
+    if(p==='idle'){
+      html='<div class="time">'+now()+'</div><div class="env">室內 '+Math.round(c.t)+'°C ・ '+Math.round(c.h)+'%<br>體溫 '+c.b.toFixed(1)+'°C</div><span class="pill">'+LV[c.lv]+(S.ac==='on'?' ・ ❄️':'')+'</span>';
+    }else if(p==='alert'){
+      html='<div class="ico">🌡️</div><div class="big">'+title(c)+'</div><div class="msg">'+why(c)+'<br>建議現在開冷氣</div><div class="wbtns"><button class="wbtn" data-a="known">知道了</button></div>';
+    }else if(p==='ask'){
+      html='<div class="ico">❄️</div><div class="big">冷氣開了嗎？</div>'+(S.asks>1?'<div class="msg">第 '+S.asks+' 次確認</div>':'')+'<div class="wbtns"><button class="wbtn" data-a="yes">開了</button><button class="wbtn alt" data-a="no">還沒</button></div>';
+    }else if(p==='connecting'){
+      html='<div class="ico">📡</div><div class="big">'+title(c)+'</div><div class="msg">'+why(c)+'<br>正在連接冷氣…</div>';
+    }else if(p==='cooling'){
+      html='<div class="ico">❄️</div><div class="big">'+(S.by==='auto'?'已幫你開啟冷氣':'冷氣運轉中')+'</div><div class="msg">室內 '+Math.round(c.t)+'°C → 設定 '+S.sp+'°C</div><div class="wbtns"><button class="wbtn alt" data-a="dn" aria-label="調低冷氣溫度">−</button><button class="wbtn alt" data-a="up" aria-label="調高冷氣溫度">＋</button></div>';
+    }else if(p==='fail'){
+      html='<div class="ico">⚠️</div><div class="big">冷氣連線失敗</div><div class="msg">'+FAIL[$('acs').value]+'</div>';
+    }else if(p==='water'){
+      html='<div class="ico">💧</div><div class="big">先喝杯水吧</div><div class="msg">'+(S.mode==='auto'?'冷氣暫時開不了':'冷氣還沒開')+'<br>少量多次補充水分</div><div class="wbtns"><button class="wbtn" data-a="drank">喝了</button></div>';
+    }else if(p==='body'){
+      html=c.bl===2?'<div class="ico">🚨</div><div class="big">體溫過高 '+c.b.toFixed(1)+'°C</div><div class="msg">已通知家屬・先到陰涼處<br>補水降溫，不舒服請撥 119</div><div class="wbtns"><button class="wbtn" data-a="bodyok">知道了</button></div>':'<div class="ico">🥵</div><div class="big">體溫偏高 '+c.b.toFixed(1)+'°C</div><div class="msg">到陰涼處休息、鬆開衣物<br>多喝水，用濕毛巾擦拭</div><div class="wbtns"><button class="wbtn" data-a="bodyok">知道了</button></div>';
+    }else if(p==='waiting'){
+      html='<div class="ico">✅</div><div class="big">已記錄喝水</div><div class="msg">10 分鐘後會再'+(S.mode==='auto'?'試著<br>連接冷氣':'<br>確認冷氣')+'</div>';
+    }
+    if(html!==last){face.innerHTML=html;last=html}
+    if(alert&&lit&&p!=='waiting'){watch.classList.remove('buzz');void watch.offsetWidth;watch.classList.add('buzz')}
+    $('ro-hi').textContent='體感 '+Math.round(c.hi)+'°C';
+    $('ro-b').textContent='體溫 '+c.b.toFixed(1)+'°C';
+    $('ro-lv').textContent='狀態 '+LV[c.lv];
+    $('ro-ac').textContent='冷氣 '+(S.ac==='on'?'開（'+S.sp+'°C）':'關');
+    $('r-sp').textContent=S.sp+'°C';
+    $('r-pwr').textContent='電源：'+(S.ac==='on'?'開':'關');
+    $('r-pwr').setAttribute('aria-pressed',S.ac==='on');
+    $('acs-row').hidden=S.mode!=='auto';
+    $('caption').textContent={idle:'待機：持續量測室內溫濕度與體溫',alert:'手環亮起並震動，提醒使用者開冷氣',ask:'向使用者確認冷氣狀態',
+      connecting:'手環亮起並震動，直接連接冷氣',cooling:S.by==='auto'?'已自動開啟冷氣，持續監測':'冷氣運轉中，持續監測',
+      fail:'連線失敗，改用其他方式保護使用者',water:'冷氣沒開，改提醒補充水分',waiting:'等一下會再處理冷氣',body:'體溫偏高：除了冷氣，另外提供保護建議'}[p]||'';
+  }
+
+  function connect(){
+    var c=calc();
+    setPhase('connecting',why(c)+'（'+LV[c.lv]+'），手環亮起並嘗試連接冷氣');
+    timer=setTimeout(function(){
+      var st=$('acs').value;
+      if(st==='ok'){S.ac='on';S.by='auto';setPhase('cooling','冷氣連線成功，已自動開啟（設定 '+S.sp+'°C）')}
+      else{
+        setPhase('fail','冷氣連線失敗：'+FAIL[st]);
+        timer=setTimeout(function(){if(S.phase==='fail')setPhase('water','手環改為提醒使用者喝水')},3500);
+      }
+    },2200);
+  }
+  function remindStart(){
+    var c=calc();S.asks=0;
+    setPhase('alert',why(c)+'（'+LV[c.lv]+'），手環亮起提醒開冷氣');
+    timer=setTimeout(function(){if(S.phase==='alert')toAsk()},6000);
+  }
+  function toAsk(){S.asks++;setPhase('ask','手環詢問：冷氣開了嗎？（第 '+S.asks+' 次）')}
+
+  function showBody(c){
+    S.bodyShown=c.bl;S.pre=S.phase;
+    setPhase('body',c.bl===2?'體溫 '+c.b.toFixed(1)+'°C 過高：手環通知家屬，提示到陰涼處補水降溫，不舒服請撥 119':'體溫 '+c.b.toFixed(1)+'°C 偏高：手環提示到陰涼處休息、鬆開衣物、多喝水、濕毛巾擦拭');
+  }
+  function bodyTick(){
+    var c=calc();
+    if(c.bl>S.bodyShown&&(S.phase==='cooling'||S.phase==='waiting')){S.bw++;if(S.bw>=4){S.bw=0;showBody(c)}}else S.bw=0;
+  }
+  function evaluate(){
+    var c=calc();
+    if(c.bl===0)S.bodyShown=0;
+    if(S.phase==='body'&&c.lv>0){draw();return}
+    if(c.lv===0){
+      if(S.phase!=='idle')setPhase('idle','環境與體溫回到舒適範圍，手環回到待機');else draw();
+      return;
+    }
+    if(S.ac==='on'){if(S.phase!=='cooling')setPhase('cooling','冷氣運轉中，持續監測');else draw();return}
+    if(S.phase==='idle'){if(S.mode==='auto')connect();else remindStart()}else draw();
+  }
+
+  function act(e){
+    var el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;
+    var a=el.getAttribute('data-a');
+    if(a==='known')toAsk();
+    else if(a==='yes'){S.ac='on';S.by='manual';setPhase('cooling','使用者回答：冷氣開了')}
+    else if(a==='no')setPhase('water','使用者回答：還沒開 → 手環提醒喝水');
+    else if(a==='drank')setPhase('waiting','使用者按下「喝了」');
+    else if(a==='bodyok')setPhase(S.pre||'cooling');
+    else if(a==='dn')setSp(S.sp-1,'手環');
+    else if(a==='up')setSp(S.sp+1,'手環');
+  }
+  face.addEventListener('pointerdown',act);
+  face.addEventListener('click',function(e){if(e.detail===0)act(e)});
+  function setSp(n,who){S.sp=Math.max(22,Math.min(30,n));log(who+'：冷氣設定溫度 '+S.sp+'°C');draw()}
+
+  function sync(from,to){$(to).value=$(from).value;clearTimeout(deb);deb=setTimeout(evaluate,450)}
+  [['t','tn'],['h','hn'],['b','bn']].forEach(function(p){
+    $(p[0]).addEventListener('input',function(){sync(p[0],p[1])});
+    $(p[1]).addEventListener('input',function(){sync(p[1],p[0])});
+  });
+  function put(id,v){$(id).value=v;$(id+'n').value=v}
+  document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){
+    put('t',b.dataset.t);put('h',b.dataset.h);put('b',b.dataset.b);evaluate()})});
+  $('acs').addEventListener('change',function(){log('冷氣連線狀態改為：'+$('acs').options[$('acs').selectedIndex].text);draw()});
+  $('r-dn').addEventListener('click',function(){setSp(S.sp-1,'遙控器')});
+  $('r-up').addEventListener('click',function(){setSp(S.sp+1,'遙控器')});
+  $('r-pwr').addEventListener('click',function(){
+    clearTimeout(timer);S.phase='idle';
+    if(S.ac==='on'){S.ac='off';log('遙控器：關閉冷氣')}else{S.ac='on';S.by='manual';log('遙控器：開啟冷氣（'+S.sp+'°C）')}
+    evaluate();
+  });
+
+  $('skip').addEventListener('click',function(){
+    log('模擬時間過了 10 分鐘');
+    var c=calc();
+    if(S.ac==='on'){put('t',Math.max(S.sp,c.t-4).toFixed(1));put('h',Math.max(50,c.h-12));put('b',Math.max(36.8,c.b-0.3).toFixed(1))}
+    if(S.ac!=='on'&&calc().lv>0&&(S.phase==='waiting'||S.phase==='water'||S.phase==='fail')){
+      if(S.mode==='auto')connect();else toAsk();return;
+    }
+    evaluate();
+  });
+  function setMode(m){S.mode=m;$('m-auto').setAttribute('aria-pressed',m==='auto');$('m-remind').setAttribute('aria-pressed',m==='remind');reset()}
+  $('m-auto').addEventListener('click',function(){setMode('auto')});
+  $('m-remind').addEventListener('click',function(){setMode('remind')});
+  function reset(){
+    clearTimeout(timer);S.ac='off';S.phase='idle';S.asks=0;S.sp=26;last='';S.bodyShown=0;S.bw=0;$('log').innerHTML='';
+    put('t',26);put('h',55);put('b',36.5);$('acs').value='ok';
+    log('重設：'+(S.mode==='auto'?'自動開冷氣':'提醒＋確認（自己開）'));draw();
+  }
+  $('reset').addEventListener('click',reset);
+
+  setInterval(function(){
+    bodyTick();
+    if(S.ac==='on'){
+      var c=calc(),t=c.t,h=c.h,b=c.b,ch=false;
+      if(t>S.sp){t=Math.max(S.sp,t-0.12);ch=true}
+      if(h>50){h=Math.max(50,h-0.3);ch=true}
+      if(b>36.8){b=Math.max(36.8,b-0.015);ch=true}
+      if(ch){put('t',t.toFixed(1));put('h',h.toFixed(0));put('b',b.toFixed(2));evaluate()}
+    }else if(S.phase==='idle')draw();
+  },1000);
+  reset();
+})();
+</script>
+</body>
+</html>
