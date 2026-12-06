@@ -290,6 +290,10 @@ button.chip[id^="r-"]{min-width:44px}
     log('模擬時間過了 10 分鐘');
     var c=calc();
     if(S.ac==='on'){put('t',Math.max(S.sp,c.t-4).toFixed(1));put('h',Math.max(50,c.h-12));put('b',Math.max(36.8,c.b-0.3).toFixed(1))}
+    else{
+      var up=c.el===2?0.25:(c.el===1?0.13:0);
+      if(up>0){var nb=Math.min(40,c.b+up);put('b',nb.toFixed(2));log('冷氣沒有運轉，體溫上升到 '+nb.toFixed(1)+'°C')}
+    }
     if(S.ac!=='on'&&calc().lv>0&&(S.phase==='waiting'||S.phase==='water'||S.phase==='fail')){
       if(S.mode==='auto')connect();else toAsk();return;
     }
